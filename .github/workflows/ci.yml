@@ -25,7 +25,7 @@ jobs:
     name: rustfmt
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install Rust
         run: rustup toolchain install 1.95.0 --profile minimal --component rustfmt && rustup default 1.95.0
       - name: Check formatting
@@ -35,7 +35,7 @@ jobs:
     name: clippy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install Rust
         # Pinned to a specific stable so trybuild `.stderr` diagnostics are
         # reproducible across local and CI; bump in lockstep with regenerated
@@ -48,7 +48,7 @@ jobs:
     name: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install Rust
         run: rustup toolchain install 1.95.0 --profile minimal && rustup default 1.95.0
       - name: Build
