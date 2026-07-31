@@ -34,7 +34,7 @@
 use proc_macro2::{Span, TokenStream as TokenStream2};
 use quote::{format_ident, quote};
 use syn::{
-  Attribute, Error, FnArg, Ident, ItemFn, Pat, PatType, Path, ReturnType, Signature, Type,
+  Attribute, Error, FnArg, Ident, ItemFn, Pat, PatType, Path, ReturnType, Safety, Signature, Type,
   spanned::Spanned,
 };
 
@@ -146,7 +146,7 @@ pub(crate) fn expand(args: TokenStream2, mut item: ItemFn) -> syn::Result<TokenS
 
   // The user's original fn body. We don't textually splice it; we emit the
   // whole `ItemFn` with its name swapped to the inner ident so attributes /
-  // generics / where-clauses / unsafety / etc. survive.
+  // generics / where-clauses / safety qualifiers / etc. survive.
   let inner_item = rewrite_to_inner(&item, &inner_fn_ident, &inner_params, &return_ty)?;
 
   let TestAttrArgs {
@@ -357,10 +357,14 @@ fn rewrite_to_inner(
        quickcheck has no async test runner; remove `async` or wait for upstream support",
     ));
   }
-  let unsafety = &item.sig.unsafety;
-  if unsafety.is_some() {
+  // syn models fn safety as the tri-state `safe` / `unsafe` / neither (Rust 2024
+  // `unsafe extern` blocks admit `safe fn`), so only the `unsafe` arm refuses.
+  // `Safety`'s `ToTokens` re-emits the user's qualifier and nothing at all for
+  // `Default`, so interpolating it below preserves the original spelling.
+  let safety = &item.sig.safety;
+  if let Safety::Unsafe(unsafe_token) = safety {
     return Err(Error::new(
-      unsafety.span(),
+      unsafe_token.span(),
       "#[quickcheck_richderive::quickcheck] does not support `unsafe fn`",
     ));
   }
@@ -376,7 +380,7 @@ fn rewrite_to_inner(
   let body = &item.block;
 
   Ok(quote! {
-    #constness #asyncness #unsafety #abi fn #inner_ident #generics(#(#inner_params),*) -> #return_ty #where_clause
+    #constness #asyncness #safety #abi fn #inner_ident #generics(#(#inner_params),*) -> #return_ty #where_clause
       #body
   })
 }
