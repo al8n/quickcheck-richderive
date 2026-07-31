@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.4.0 — `syn` 3
+
+Dependency-only release. Nothing in the derive, the `#[quickcheck]` attribute,
+the accepted attribute keys, the features, or the generated code changes; no
+consumer action is required.
+
+### Changed
+
+- **`syn` 2 → 3.** `syn` is a build-time dependency of this proc-macro and
+  appears nowhere in its public API, so the bump is invisible in the emitted
+  impls. Verified rather than assumed:
+  - the expansion of every test target is byte-identical before and after,
+    under both `std` and `alloc` (diffed via `-Zunpretty=expanded`);
+  - all 16 `trybuild` `.stderr` fixtures are unchanged — `TRYBUILD=overwrite`
+    rewrites nothing, so every rejection diagnostic keeps its exact text and
+    span;
+  - the MSRV stays at 1.85; `syn` 3.0 declares `rust-version = "1.71"`.
+- Internal migration for that bump: `syn` 3 replaces
+  `Signature::unsafety: Option<Token![unsafe]>` with the tri-state
+  `Signature::safety: Safety` (`safe` / `unsafe` / neither, as Rust 2024
+  `unsafe extern` blocks require). The `#[quickcheck]` attribute's `unsafe fn`
+  rejection now matches `Safety::Unsafe`; the message and the span it points at
+  are unchanged, and `Safety`'s `ToTokens` re-emits the user's qualifier
+  verbatim.
+- Consumers whose dependency graph already contains `syn` 3 — increasingly the
+  common case, since most proc-macro crates have moved — now build one copy of
+  `syn` instead of two.
+
 ## 0.3.0 — `#[quickcheck]` attribute macro
 
 ### Added

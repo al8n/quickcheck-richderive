@@ -1,6 +1,6 @@
 [package]
 name = "quickcheck-richderive"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.85"
 repository = "https://github.com/al8n/quickcheck-richderive"
@@ -23,7 +23,7 @@ std = []
 alloc = []
 
 [dependencies]
-syn = { version = "2", features = ["full", "extra-traits"] }
+syn = { version = "3", features = ["full", "extra-traits"] }
 quote = "1"
 proc-macro2 = "1"
 
